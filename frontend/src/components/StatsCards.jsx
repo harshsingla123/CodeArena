@@ -1,34 +1,46 @@
 import { TrophyIcon, UsersIcon } from "lucide-react";
 
 function StatsCards({ activeSessionsCount, recentSessionsCount }) {
-  return (
-    <div className="lg:col-span-1 grid grid-cols-1 gap-6">
-      {/* Active Count */}
-      <div className="card bg-base-100 border-2 border-primary/20 hover:border-primary/40">
-        <div className="card-body">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-3 bg-primary/10 rounded-2xl">
-              <UsersIcon className="w-7 h-7 text-primary" />
-            </div>
-            <div className="badge badge-primary">Live</div>
-          </div>
-          <div className="text-4xl font-black mb-1">{activeSessionsCount}</div>
-          <div className="text-sm opacity-60">Active Sessions</div>
-        </div>
-      </div>
+  const stats = [
+    {
+      label: "Active sessions",
+      value: activeSessionsCount,
+      icon: UsersIcon,
+      tone: "bg-primary/10 text-primary",
+      live: true,
+    },
+    {
+      label: "Completed sessions",
+      value: recentSessionsCount,
+      icon: TrophyIcon,
+      tone: "bg-warning/10 text-warning",
+    },
+  ];
 
-      {/* Recent Count */}
-      <div className="card bg-base-100 border-2 border-secondary/20 hover:border-secondary/40">
-        <div className="card-body">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-3 bg-secondary/10 rounded-2xl">
-              <TrophyIcon className="w-7 h-7 text-secondary" />
+  return (
+    <div className="lg:col-span-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6 content-start">
+      {stats.map(({ label, value, icon, tone, live }) => {
+        const Icon = icon;
+        return (
+          <div key={label} className="card bg-base-100 border border-base-300">
+            <div className="card-body flex-row items-center gap-4">
+              <div className={`size-12 rounded-xl grid place-items-center ${tone}`}>
+                <Icon className="size-6" />
+              </div>
+              <div>
+                <div className="text-3xl font-bold font-mono">{value}</div>
+                <div className="text-sm text-base-content/60">{label}</div>
+              </div>
+              {live && (
+                <span className="badge badge-soft badge-success gap-1.5 ml-auto self-start">
+                  <span className="size-1.5 rounded-full bg-success animate-pulse" />
+                  Live
+                </span>
+              )}
             </div>
           </div>
-          <div className="text-4xl font-black mb-1">{recentSessionsCount}</div>
-          <div className="text-sm opacity-60">Total Sessions</div>
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 }

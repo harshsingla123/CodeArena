@@ -1,77 +1,72 @@
-import { Link, useLocation } from "react-router";
-import { BookOpenIcon, LayoutDashboardIcon, SparklesIcon } from "lucide-react";
-import { UserButton } from "@clerk/clerk-react";
+import { Link, NavLink } from "react-router";
+import { ArrowRightIcon, BookOpenIcon, Code2Icon, LayoutDashboardIcon } from "lucide-react";
+import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import ThemeToggle from "./ThemeToggle";
+
+const NAV_LINKS = [
+  { to: "/problems", label: "Problems", icon: BookOpenIcon },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
+];
 
 function Navbar() {
-  const location = useLocation();
-
-  console.log(location);
-
-  const isActive = (path) => location.pathname === path;
-
   return (
-    <nav className="bg-base-100/80 backdrop-blur-md border-b border-primary/20 sticky top-0 z-50 shadow-lg">
-      <div className="max-w-7xl mx-auto p-4 flex items-center justify-between">
+    <nav className="sticky top-0 z-50 border-b border-base-300 bg-base-100/80 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* LOGO */}
-        <Link
-          to="/"
-          className="group flex items-center gap-3 hover:scale-105 transition-transform duration-200"
-        >
-          <div className="size-10 rounded-xl bg-linear-to-r from-primary via-secondary to-accent flex items-center justify-center shadow-lg ">
-            <SparklesIcon className="size-6 text-white" />
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="size-9 rounded-lg bg-primary text-primary-content grid place-items-center">
+            <Code2Icon className="size-5" />
           </div>
-
-          <div className="flex flex-col">
-            <span className="font-black text-xl bg-linear-to-r from-primary via-secondary to-accent bg-clip-text text-transparent font-mono tracking-wider">
-              CodeArena
-            </span>
-            <span className="text-xs text-base-content/60 font-medium -mt-1">Code Together</span>
-          </div>
+          <span className="font-mono font-bold text-lg tracking-tight">
+            Code<span className="text-primary">Arena</span>
+          </span>
         </Link>
 
-        <div className="flex items-center gap-1">
-          {/* PROBLEMS PAGE LINK */}
-          <Link
-            to={"/problems"}
-            className={`px-4 py-2.5 rounded-lg transition-all duration-200 
-              ${
-                isActive("/problems")
-                  ? "bg-primary text-primary-content"
-                  : "hover:bg-base-200 text-base-content/70 hover:text-base-content"
-              }
-              
-              `}
-          >
-            <div className="flex items-center gap-x-2.5">
-              <BookOpenIcon className="size-4" />
-              <span className="font-medium hidden sm:inline">Problems</span>
-            </div>
-          </Link>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <SignedIn>
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  className={({ isActive }) =>
+                    `btn btn-sm gap-2 ${
+                      isActive ? "btn-primary btn-soft" : "btn-ghost text-base-content/70"
+                    }`
+                  }
+                >
+                  <Icon className="size-4" />
+                  <span className="hidden sm:inline">{link.label}</span>
+                </NavLink>
+              );
+            })}
+          </SignedIn>
 
-          {/* DASHBORD PAGE LINK */}
-          <Link
-            to={"/dashboard"}
-            className={`px-4 py-2.5 rounded-lg transition-all duration-200 
-              ${
-                isActive("/dashboard")
-                  ? "bg-primary text-primary-content"
-                  : "hover:bg-base-200 text-base-content/70 hover:text-base-content"
-              }
-              
-              `}
-          >
-            <div className="flex items-center gap-x-2.5">
-              <LayoutDashboardIcon className="size-4" />
-              <span className="font-medium hidden sm:inline">Dashbord</span>
-            </div>
-          </Link>
+          <ThemeToggle />
 
-          <div className="ml-4 mt-2">
-            <UserButton />
-          </div>
+          <SignedIn>
+            <div className="ml-1 flex items-center">
+              <UserButton />
+            </div>
+          </SignedIn>
+
+          <SignedOut>
+            <SignInButton
+              mode="modal"
+              fallbackRedirectUrl="/dashboard"
+              signUpFallbackRedirectUrl="/dashboard"
+            >
+              <button className="btn btn-primary btn-sm gap-2">
+                Get started
+                <ArrowRightIcon className="size-4" />
+              </button>
+            </SignInButton>
+          </SignedOut>
         </div>
       </div>
     </nav>
   );
 }
+
 export default Navbar;
