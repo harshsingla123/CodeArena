@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ChevronRightIcon } from "lucide-react";
-import Navbar from "../components/Navbar";
+import AppShell from "../components/AppShell";
+import Reveal from "../components/Reveal";
 import { PROBLEMS } from "../data/problems";
 import { getDifficultyBadgeClass } from "../lib/utils.js";
 
@@ -16,35 +17,47 @@ function ProblemsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <Navbar />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+    <AppShell>
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8">
         {/* HEADER */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">Practice problems</h1>
-          <p className="text-base-content/60">
-            Sharpen your coding skills with these curated problems.
-          </p>
-        </div>
+        <Reveal className="relative overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 p-6 sm:p-8 mb-6">
+          <div className="absolute inset-0 bg-grid opacity-70" aria-hidden="true" />
+          <div
+            className="absolute -top-24 -right-16 size-72 rounded-full bg-secondary/20 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative">
+            <p className="text-sm font-semibold text-primary mb-1">Problem library</p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+              Practice problems
+            </h1>
+            <p className="text-base-content/60">
+              Sharpen your coding skills with these curated problems.
+            </p>
+          </div>
+        </Reveal>
 
         {/* SUMMARY */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          {summary.map((item) => (
-            <div key={item.label} className="rounded-box border border-base-300 bg-base-100 px-4 py-3">
-              <div className="text-sm text-base-content/60">{item.label}</div>
-              <div className={`text-2xl font-bold font-mono ${item.tone}`}>{item.value}</div>
-            </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          {summary.map((item, idx) => (
+            <Reveal
+              key={item.label}
+              delay={idx * 60}
+              className="rounded-2xl border border-base-content/10 bg-base-100 px-5 py-4"
+            >
+              <div className="text-sm text-base-content/55">{item.label}</div>
+              <div className={`text-3xl font-bold font-mono ${item.tone}`}>{item.value}</div>
+            </Reveal>
           ))}
         </div>
 
         {/* PROBLEMS LIST */}
-        <div className="rounded-box border border-base-300 bg-base-100 divide-y divide-base-300 overflow-hidden">
+        <Reveal className="rounded-2xl border border-base-content/10 bg-base-100 divide-y divide-base-content/10 overflow-hidden">
           {problems.map((problem, idx) => (
             <Link
               key={problem.id}
               to={`/problem/${problem.id}`}
-              className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-base-200/60"
+              className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-primary/5"
             >
               <span className="w-6 shrink-0 text-sm font-mono text-base-content/40">{idx + 1}</span>
 
@@ -58,7 +71,9 @@ function ProblemsPage() {
                   </span>
                   <span className="text-xs text-base-content/50">{problem.category}</span>
                 </div>
-                <p className="text-sm text-base-content/60 line-clamp-1">{problem.description.text}</p>
+                <p className="text-sm text-base-content/60 line-clamp-1">
+                  {problem.description.text}
+                </p>
               </div>
 
               <span className="hidden sm:flex items-center gap-1 text-sm font-medium text-primary">
@@ -67,9 +82,9 @@ function ProblemsPage() {
               </span>
             </Link>
           ))}
-        </div>
+        </Reveal>
       </div>
-    </div>
+    </AppShell>
   );
 }
 

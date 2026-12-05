@@ -18,7 +18,7 @@
 
   --color-primary: oklch(59.6% 0.145 163);
   --color-primary-content: oklch(100% 0 0);
-  --color-secondary: oklch(51% 0.2 277);
+  --color-secondary: oklch(60% 0.13 225);
   --color-secondary-content: oklch(100% 0 0);
   --color-accent: oklch(68.5% 0.15 237);
   --color-accent-content: oklch(100% 0 0);
@@ -50,15 +50,15 @@
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-100: oklch(22% 0.012 265);
-  --color-base-200: oklch(18.5% 0.01 265);
-  --color-base-300: oklch(30% 0.014 265);
+  --color-base-100: oklch(18.5% 0.008 265);
+  --color-base-200: oklch(14.5% 0.006 265);
+  --color-base-300: oklch(27% 0.01 265);
   --color-base-content: oklch(93% 0.006 265);
 
   --color-primary: oklch(76.5% 0.177 163);
   --color-primary-content: oklch(20% 0.04 166);
-  --color-secondary: oklch(67.3% 0.18 277);
-  --color-secondary-content: oklch(15% 0.03 277);
+  --color-secondary: oklch(74% 0.14 220);
+  --color-secondary-content: oklch(17% 0.03 220);
   --color-accent: oklch(74.6% 0.16 233);
   --color-accent-content: oklch(18% 0.03 233);
   --color-neutral: oklch(30% 0.014 265);
@@ -86,6 +86,97 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-blink: blink 1.1s step-end infinite;
+  --animate-shimmer: shimmer 3s linear infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -24px, 0);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* Faint grid that fades out toward the edges (hero background). */
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-base-content) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-base-content) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 100%);
+}
+
+/* Frosted card surface. */
+@utility glass-panel {
+  background-color: color-mix(in oklab, var(--color-base-100) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+/* Green-to-cyan gradient text. */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-primary),
+    var(--color-secondary),
+    var(--color-primary)
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Scroll-reveal (see components/Reveal.jsx). */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 @layer base {

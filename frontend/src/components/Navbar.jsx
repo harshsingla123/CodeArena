@@ -1,7 +1,8 @@
-import { Link, NavLink } from "react-router";
-import { ArrowRightIcon, BookOpenIcon, Code2Icon, LayoutDashboardIcon } from "lucide-react";
+import { NavLink } from "react-router";
+import { ArrowRightIcon, BookOpenIcon, LayoutDashboardIcon } from "lucide-react";
 import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import ThemeToggle from "./ThemeToggle";
+import Logo from "./Logo";
 
 const NAV_LINKS = [
   { to: "/problems", label: "Problems", icon: BookOpenIcon },
@@ -10,17 +11,9 @@ const NAV_LINKS = [
 
 function Navbar() {
   return (
-    <nav className="sticky top-0 z-50 border-b border-base-300 bg-base-100/80 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 border-b border-base-content/10 bg-base-100/70 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
-        {/* LOGO */}
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="size-9 rounded-lg bg-primary text-primary-content grid place-items-center">
-            <Code2Icon className="size-5" />
-          </div>
-          <span className="font-mono font-bold text-lg tracking-tight">
-            Code<span className="text-primary">Arena</span>
-          </span>
-        </Link>
+        <Logo />
 
         <div className="flex items-center gap-1 sm:gap-2">
           <SignedIn>
