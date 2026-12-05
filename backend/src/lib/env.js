@@ -10,5 +10,7 @@ export const ENV = {
     STREAM_API_SECRET: process.env.STREAM_API_SECRET,
     CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY,
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
-    CLIENT_URL: process.env.CLIENT_URL
+    CLIENT_URL: process.env.CLIENT_URL,
+    // Self-hosted Piston (see docker-compose.yml). Keep it private: only this backend should reach it.
+    PISTON_URL: process.env.PISTON_URL || "http://localhost:2000/api/v2",
 }

@@ -8,6 +8,7 @@ import { inngest, functions } from "./lib/inngest.js";
 import { clerkMiddleware } from '@clerk/express';
 import chatRoute from "./routes/chatRoutes.js";
 import sessionRoute from "./routes/sessionRoute.js";
+import codeRoute from "./routes/codeRoutes.js";
 const __dirname = path.resolve();
 
 const app = express();
@@ -20,6 +21,7 @@ app.use("/api/inngest", serve({ client: inngest, functions }));
 app.use("/api/chat", chatRoute);
 app.use("/api/sessions", sessionRoute);
 app.use("/api/session", sessionRoute);
+app.use("/api/code", codeRoute);
 
 
 

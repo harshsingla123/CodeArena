@@ -99,7 +99,7 @@ flowchart LR
     FE[React frontend] -- API calls --> BE[Express backend]
     FE -- sign in --> Clerk[(Clerk)]
     FE -- video and chat --> Stream[(Stream)]
-    FE -- run code --> Piston[(Piston)]
+    BE -- run code --> Piston[(Piston, self-hosted)]
     BE --> Mongo[(MongoDB)]
     BE --> Stream
     Clerk -- user events --> Inngest[(Inngest)] --> BE
@@ -151,7 +151,7 @@ To add a problem, add an entry to `PROBLEMS` in [`frontend/src/data/problems.js`
 ```text
 CodeArena/
 ├── backend/src/
-│   ├── controller/      # Route handlers (sessions, chat token)
+│   ├── controller/      # Route handlers (sessions, chat token, code runner)
 │   ├── lib/             # DB, env, Inngest functions, Stream clients
 │   ├── middleware/      # protectRoute: Clerk auth + user sync
 │   ├── models/          # User, Session
@@ -170,7 +170,7 @@ CodeArena/
 
 ## 🚀 Getting started
 
-**Prerequisites:** Node.js 20+, and free accounts for [MongoDB Atlas](https://www.mongodb.com/atlas), [Clerk](https://clerk.com), [Stream](https://getstream.io), and [Inngest](https://www.inngest.com).
+**Prerequisites:** Node.js 20+, [Docker](https://www.docker.com/products/docker-desktop/) (for the code runner), and free accounts for [MongoDB Atlas](https://www.mongodb.com/atlas), [Clerk](https://clerk.com), [Stream](https://getstream.io), and [Inngest](https://www.inngest.com).
 
 ### 1. Clone and install
 
@@ -196,6 +196,7 @@ STREAM_API_KEY=your_stream_api_key
 STREAM_API_SECRET=your_stream_api_secret
 INNGEST_EVENT_KEY=your_inngest_event_key
 INNGEST_SIGNING_KEY=your_inngest_signing_key
+PISTON_URL=http://localhost:2000/api/v2   # optional, this is the default
 ```
 
 **`frontend/.env`**
@@ -208,7 +209,22 @@ VITE_STREAM_API_KEY=your_stream_api_key
 
 Use the same Stream API key in both files. To sync users through Inngest, connect Clerk to Inngest so it receives the `clerk/user.created` and `clerk/user.deleted` events.
 
-### 3. Run the app
+### 3. Start the code runner
+
+The public Piston API is whitelist-only since February 2026, so CodeArena runs its own Piston server in Docker:
+
+```bash
+docker compose up -d
+
+# first time only: install the three languages
+curl -X POST http://localhost:2000/api/v2/packages -H "Content-Type: application/json" -d '{"language":"node","version":"18.15.0"}'
+curl -X POST http://localhost:2000/api/v2/packages -H "Content-Type: application/json" -d '{"language":"python","version":"3.10.0"}'
+curl -X POST http://localhost:2000/api/v2/packages -H "Content-Type: application/json" -d '{"language":"java","version":"15.0.2"}'
+```
+
+Keep port 2000 private. Piston runs any code it receives, so only the backend should reach it.
+
+### 4. Run the app
 
 ```bash
 npm run dev --prefix backend    # API on http://localhost:3000
@@ -228,6 +244,7 @@ Base URL: `http://localhost:3000/api`. Every endpoint needs a Clerk token in the
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/chat/token` | Get a Stream token for the current user |
+| `POST` | `/code/execute` | Run code (`{ "language": "python", "code": "print(1)" }`) |
 | `POST` | `/sessions` | Create a session (`{ "problem": "Two Sum", "difficulty": "easy" }`) |
 | `GET` | `/sessions/active` | List up to 20 active sessions |
 | `GET` | `/sessions/my-recent` | List up to 20 of your completed sessions |

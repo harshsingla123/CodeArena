@@ -1,0 +1,19 @@
+# Self-hosted Piston code runner used by the backend (POST /api/code/execute).
+#
+#   docker compose up -d
+#   (first time only) install the languages, see README "Code runner" step.
+#
+# Keep port 2000 private: Piston runs any code it is sent, so only the
+# backend should be able to reach it.
+services:
+  piston:
+    image: ghcr.io/engineer-man/piston
+    container_name: piston_api
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:2000:2000"
+    volumes:
+      - ./data/piston/packages:/piston/packages
+    tmpfs:
+      - /tmp:exec
