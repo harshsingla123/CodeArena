@@ -1,7 +1,7 @@
 import {
   CallControls,
   CallingState,
-  SpeakerLayout,
+  ParticipantView,
   useCallStateHooks,
 } from "@stream-io/video-react-sdk";
 import { Loader2Icon, MessageSquareIcon, UsersIcon, XIcon } from "lucide-react";
@@ -12,6 +12,24 @@ import useTheme from "../hooks/useTheme";
 
 import "@stream-io/video-react-sdk/dist/css/styles.css";
 import "stream-chat-react/dist/css/index.css";
+
+// Same-sized tiles for everyone (Stream's SpeakerLayout makes one person big and
+// the other a thumbnail). Layout rules live in index.css under .video-grid.
+function EvenVideoGrid() {
+  const { useParticipants } = useCallStateHooks();
+  const participants = useParticipants();
+  const count = participants.length > 4 ? "many" : String(participants.length);
+
+  return (
+    <div className="video-grid h-full p-2">
+      <div className="video-grid__tiles" data-count={count}>
+        {participants.map((participant) => (
+          <ParticipantView key={participant.sessionId} participant={participant} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function VideoCallUI({ chatClient, channel }) {
   const navigate = useNavigate();
@@ -25,83 +43,82 @@ function VideoCallUI({ chatClient, channel }) {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <Loader2Icon className="size-10 mx-auto animate-spin text-primary mb-4" />
-          <p className="text-base-content/70">Joining call...</p>
+          <Loader2Icon className="size-8 mx-auto animate-spin text-primary mb-3" />
+          <p className="text-sm text-base-content/70">Joining call...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex gap-3 relative str-video">
-      <div className="flex-1 flex flex-col gap-3 min-w-0">
-        {/* Participants count and chat toggle */}
-        <div className="flex items-center justify-between gap-2 bg-base-100 border border-base-300 px-4 py-2.5 rounded-box">
-          <div className="flex items-center gap-2 text-sm text-base-content">
-            <UsersIcon className="size-4 text-primary" />
-            <span className="font-medium">
-              {participantCount} {participantCount === 1 ? "participant" : "participants"}
-            </span>
-          </div>
-          {chatClient && channel && (
-            <button
-              onClick={() => setIsChatOpen(!isChatOpen)}
-              className={`btn btn-sm gap-2 ${isChatOpen ? "btn-primary btn-soft" : "btn-ghost"}`}
-              title={isChatOpen ? "Hide chat" : "Show chat"}
-            >
-              <MessageSquareIcon className="size-4" />
-              Chat
-            </button>
-          )}
+    <div className="h-full flex flex-col gap-2 relative str-video">
+      {/* Participants count and chat toggle */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 text-sm text-base-content">
+          <UsersIcon className="size-4 text-primary" />
+          <span className="font-medium">
+            {participantCount} {participantCount === 1 ? "participant" : "participants"}
+          </span>
         </div>
-
-        <div className="flex-1 rounded-box overflow-hidden relative bg-neutral">
-          <SpeakerLayout />
-        </div>
-
-        <div className="bg-base-100 border border-base-300 p-2 rounded-box flex justify-center">
-          <CallControls onLeave={() => navigate("/dashboard")} />
-        </div>
+        {chatClient && channel && (
+          <button
+            onClick={() => setIsChatOpen(!isChatOpen)}
+            className={`btn btn-xs gap-1.5 ${isChatOpen ? "btn-primary btn-soft" : "btn-ghost"}`}
+            title={isChatOpen ? "Hide chat" : "Show chat"}
+          >
+            <MessageSquareIcon className="size-3.5" />
+            Chat
+          </button>
+        )}
       </div>
 
-      {/* CHAT */}
-      {chatClient && channel && (
-        <div
-          className={`flex flex-col rounded-box overflow-hidden bg-base-100 transition-all duration-300 ease-in-out ${
-            isChatOpen ? "w-80 opacity-100 border border-base-300" : "w-0 opacity-0"
-          }`}
-        >
-          {isChatOpen && (
-            <>
-              <div className="px-4 py-3 border-b border-base-300 flex items-center justify-between">
-                <h3 className="font-semibold text-base-content">Session chat</h3>
-                <button
-                  onClick={() => setIsChatOpen(false)}
-                  className="btn btn-ghost btn-xs btn-square text-base-content/60"
-                  aria-label="Close chat"
-                  title="Close chat"
-                >
-                  <XIcon className="size-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <Chat
-                  client={chatClient}
-                  theme={isDark ? "str-chat__theme-dark" : "str-chat__theme-light"}
-                >
-                  <Channel channel={channel}>
-                    <Window>
-                      <MessageList />
-                      <MessageComposer />
-                    </Window>
-                    <Thread />
-                  </Channel>
-                </Chat>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <div className="relative flex-1 min-h-0 rounded-box overflow-hidden bg-neutral">
+        <EvenVideoGrid />
+
+        {/* CHAT: slides over the video so the narrow panel isn't squeezed */}
+        {chatClient && channel && (
+          <div
+            className={`absolute inset-y-0 right-0 z-10 w-full sm:w-72 max-w-full flex flex-col bg-base-100 border-l border-base-300 shadow-xl transition-transform duration-300 ease-out ${
+              isChatOpen ? "translate-x-0" : "translate-x-full"
+            }`}
+            aria-hidden={!isChatOpen}
+          >
+            {isChatOpen && (
+              <>
+                <div className="px-3 py-2 border-b border-base-300 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-base-content">Session chat</h3>
+                  <button
+                    onClick={() => setIsChatOpen(false)}
+                    className="btn btn-ghost btn-xs btn-square text-base-content/60"
+                    aria-label="Close chat"
+                    title="Close chat"
+                  >
+                    <XIcon className="size-4" />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <Chat
+                    client={chatClient}
+                    theme={isDark ? "str-chat__theme-dark" : "str-chat__theme-light"}
+                  >
+                    <Channel channel={channel}>
+                      <Window>
+                        <MessageList />
+                        <MessageComposer />
+                      </Window>
+                      <Thread />
+                    </Channel>
+                  </Chat>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-center">
+        <CallControls onLeave={() => navigate("/dashboard")} />
+      </div>
     </div>
   );
 }

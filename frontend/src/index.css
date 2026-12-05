@@ -189,3 +189,42 @@
     @apply antialiased;
   }
 }
+
+/* Even video grid for the call (components/VideoCallUI.jsx).
+   Every participant gets a same-sized tile; 2 people sit side by side when the
+   area is wide and stack when it is tall. */
+.video-grid {
+  container-type: size;
+}
+.video-grid__tiles {
+  display: grid;
+  height: 100%;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+}
+@container (orientation: landscape) {
+  .video-grid__tiles[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.video-grid__tiles[data-count="3"],
+.video-grid__tiles[data-count="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.video-grid__tiles[data-count="many"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.video-grid__tiles .str-video__participant-view {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background-color: var(--str-video__background-color2, #1c1e22);
+}
+.video-grid__tiles .str-video__participant-view .str-video__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
