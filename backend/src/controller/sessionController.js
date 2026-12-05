@@ -111,8 +111,13 @@ export async function joinSession(req, res) {
     // check if session is already full - has a participant
     if (session.participant) return res.status(409).json({ message: "Session is full" });
 
-    session.participant = userId;
-    await session.save();
+    // claim the seat atomically so two simultaneous joins can't both succeed
+    const joined = await Session.findOneAndUpdate(
+      { _id: id, status: "active", participant: null },
+      { participant: userId },
+      { new: true }
+    );
+    if (!joined) return res.status(409).json({ message: "Session is full" });
 
     await upsertStreamUser({
       id: clerkId,
@@ -123,7 +128,7 @@ export async function joinSession(req, res) {
     const channel = chatClient.channel("messaging", session.callId);
     await channel.addMembers([clerkId]);
 
-    res.status(200).json({ session });
+    res.status(200).json({ session: joined });
   } catch (error) {
     console.log("Error in joinSession controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -149,18 +154,27 @@ export async function endSession(req, res) {
       return res.status(400).json({ message: "Session is already completed" });
     }
 
-    // delete stream video call
-    const call = streamClient.video.call("default", session.callId);
-    await call.delete({ hard: true });
+    // mark completed first (atomically) so a Stream failure can't leave the session stuck open
+    const ended = await Session.findOneAndUpdate(
+      { _id: id, status: "active" },
+      { status: "completed" },
+      { new: true }
+    );
+    if (!ended) return res.status(400).json({ message: "Session is already completed" });
 
-    // delete stream chat channel
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.delete();
+    // clean up Stream resources; failures here are logged, not fatal
+    try {
+      await streamClient.video.call("default", session.callId).delete({ hard: true });
+    } catch (error) {
+      console.error("Failed to delete Stream call:", error.message);
+    }
+    try {
+      await chatClient.channel("messaging", session.callId).delete();
+    } catch (error) {
+      console.error("Failed to delete Stream chat channel:", error.message);
+    }
 
-    session.status = "completed";
-    await session.save();
-
-    res.status(200).json({ session, message: "Session ended successfully" });
+    res.status(200).json({ session: ended, message: "Session ended successfully" });
   } catch (error) {
     console.log("Error in endSession controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
