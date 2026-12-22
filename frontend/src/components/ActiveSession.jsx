@@ -1,4 +1,12 @@
-import { ArrowRightIcon, Code2Icon, CrownIcon, PlusIcon, RadioIcon, UsersIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  Code2Icon,
+  CrownIcon,
+  LockIcon,
+  PlusIcon,
+  RadioIcon,
+  UsersIcon,
+} from "lucide-react";
 import { Link } from "react-router";
 import { formatDifficulty, getDifficultyBadgeClass } from "../lib/utils";
 import Reveal from "./Reveal";
@@ -91,7 +99,9 @@ function ActiveSessions({ sessions, isLoading, isUserInSession, onCreateSession 
                   <button className="btn btn-sm btn-disabled">Full</button>
                 ) : (
                   <Link to={`/session/${session._id}`} className="btn btn-primary btn-sm gap-1.5">
+                    {!isMine && <LockIcon className="size-3.5" aria-hidden="true" />}
                     {isMine ? "Rejoin" : "Join"}
+                    {!isMine && <span className="sr-only">(password required)</span>}
                     <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 )}

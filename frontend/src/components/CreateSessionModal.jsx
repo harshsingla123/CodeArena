@@ -46,7 +46,11 @@ function CreateSessionModal({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() =>
-                  setRoomConfig({ problem: problem.title, difficulty: problem.difficulty })
+                  setRoomConfig({
+                    ...roomConfig,
+                    problem: problem.title,
+                    difficulty: problem.difficulty,
+                  })
                 }
                 className={`w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-colors ${
                   isSelected
@@ -73,6 +77,29 @@ function CreateSessionModal({
           })}
         </div>
 
+        {/* PASSWORD */}
+        <div className="px-6 mt-6">
+          <label htmlFor="session-password" className="block text-sm font-medium mb-2">
+            Session password
+          </label>
+          <input
+            id="session-password"
+            type="password"
+            className="input w-full"
+            value={roomConfig.password}
+            onChange={(e) => setRoomConfig({ ...roomConfig, password: e.target.value })}
+            autoComplete="new-password"
+            minLength={6}
+            maxLength={128}
+            required
+            aria-describedby="session-password-hint"
+          />
+          <p id="session-password-hint" className="text-xs text-base-content/60 mt-2">
+            At least 6 characters. Share it with your partner so they can join. It can't be shown
+            again later.
+          </p>
+        </div>
+
         {/* FOOTER */}
         <div className="flex items-center justify-between gap-4 px-6 py-4 mt-6 border-t border-base-300 bg-base-200/50">
           <span className="flex items-center gap-2 text-sm text-base-content/60">
@@ -87,7 +114,7 @@ function CreateSessionModal({
             <button
               className="btn btn-primary gap-2"
               onClick={onCreateRoom}
-              disabled={isCreating || !roomConfig.problem}
+              disabled={isCreating || !roomConfig.problem || roomConfig.password.length < 6}
             >
               {isCreating ? (
                 <LoaderIcon className="size-5 animate-spin" />

@@ -1,13 +1,26 @@
+import { randomUUID } from "node:crypto";
 import Session from "../models/Session.js";
 import { streamClient, chatClient, upsertStreamUser } from "../lib/stream.js";
+import { clearTries, hashPassword, isValidPassword, takeTry, verifyPassword } from "../lib/sessionPassword.js";
+
+// callId is enough to connect to the video call, so only members may see it
+function hideCallId(session, userId) {
+  const visible = session.toObject();
+  const isMember = [session.host, session.participant].some((member) => member?._id.equals(userId));
+  if (!isMember) delete visible.callId;
+  return visible;
+}
 
 export async function createSession(req, res) {
   try {
-    const { problem, difficulty } = req.body;
+    const { problem, difficulty, password } = req.body ?? {};
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
     if (!problem || !difficulty) {
       return res.status(400).json({ message: "Problem and difficulty are required" });
+    }
+    if (!isValidPassword(password)) {
+      return res.status(400).json({ message: "Password must be 6 to 128 characters" });
     }
 
     await upsertStreamUser({
@@ -16,8 +29,9 @@ export async function createSession(req, res) {
       image: req.user.profileImage,
     });
 
-    const callId = `session_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-    const session = await Session.create({ problem, difficulty, host: userId, callId });
+    const callId = `session_${randomUUID()}`;
+    const passwordHash = await hashPassword(password);
+    const session = await Session.create({ problem, difficulty, host: userId, callId, passwordHash });
     await streamClient.video.call("default", callId).getOrCreate({
       data: {
         created_by_id: clerkId,
@@ -32,20 +46,23 @@ export async function createSession(req, res) {
     });
     await channel.create();
 
-    res.status(201).json({ message: "Session created successfully", session });
+    const created = session.toObject();
+    delete created.passwordHash;
+    res.status(201).json({ message: "Session created successfully", session: created });
   } catch (error) {
     console.error("Error creating session:", error);
     res.status(500).json({ message: error.message || "Error creating session" });
   }
 }
 
-export async function getActiveSession(_, res) {
+export async function getActiveSession(req, res) {
   try {
-    const session = await Session.find({ status: "active" })
+    const sessions = await Session.find({ status: "active" })
       .populate("host", "name profileImage email clerkId")
+      .populate("participant", "clerkId")
       .sort({ createdAt: -1 })
       .limit(20);
-    res.status(200).json({ sessions: session });
+    res.status(200).json({ sessions: sessions.map((s) => hideCallId(s, req.user._id)) });
 
   } catch (error) {
     console.log("Error in the ActiveSessions controller", error.message);
@@ -83,7 +100,7 @@ export async function getSessionById(req, res) {
 
     if (!session) return res.status(404).json({ message: "Session not found" });
 
-    res.status(200).json({ session });
+    res.status(200).json({ session: hideCallId(session, req.user._id) });
   } catch (error) {
     console.log("Error in getSessionById controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -96,7 +113,7 @@ export async function joinSession(req, res) {
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
 
-    const session = await Session.findById(id);
+    const session = await Session.findById(id).select("+passwordHash");
 
     if (!session) return res.status(404).json({ message: "Session not found" });
 
@@ -110,6 +127,15 @@ export async function joinSession(req, res) {
 
     // check if session is already full - has a participant
     if (session.participant) return res.status(409).json({ message: "Session is full" });
+
+    const tryKey = `${session._id}:${userId}`;
+    if (!takeTry(tryKey)) {
+      return res.status(429).json({ message: "Too many wrong passwords. Try again in a minute." });
+    }
+    if (!(await verifyPassword(req.body?.password, session.passwordHash))) {
+      return res.status(403).json({ message: "Incorrect password" });
+    }
+    clearTries(tryKey);
 
     // claim the seat atomically so two simultaneous joins can't both succeed
     const joined = await Session.findOneAndUpdate(

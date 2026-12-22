@@ -1,10 +1,11 @@
 import { useUser } from "@clerk/clerk-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
-import { useEndSession, useJoinSession, useSessionById } from "../hooks/useSessions";
+import { Link, useNavigate, useParams } from "react-router";
+import { useEndSession, useSessionById } from "../hooks/useSessions";
 import { PROBLEMS } from "../data/problems";
 import { executeCode } from "../lib/piston";
 import Navbar from "../components/Navbar";
+import JoinSessionForm from "../components/JoinSessionForm";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { formatDifficulty, getDifficultyBadgeClass } from "../lib/utils";
 import {
@@ -94,9 +95,8 @@ function SessionPage() {
   const [isTestMode, setIsTestMode] = useState(false);
   const [testStartedAt, setTestStartedAt] = useState(null);
 
-  const { data: sessionData, isLoading: loadingSession, refetch } = useSessionById(id);
+  const { data: sessionData, isLoading: loadingSession, isError, refetch } = useSessionById(id);
 
-  const joinSessionMutation = useJoinSession();
   const endSessionMutation = useEndSession();
 
   const session = sessionData?.session;
@@ -117,16 +117,6 @@ function SessionPage() {
 
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
   const [code, setCode] = useState(problemData?.starterCode?.[selectedLanguage] || "");
-
-  // auto-join session if user is not already a participant and not the host
-  useEffect(() => {
-    if (!session || !user || loadingSession) return;
-    if (isHost || isParticipant) return;
-
-    joinSessionMutation.mutate(id, { onSuccess: refetch });
-
-    // remove the joinSessionMutation, refetch from dependencies to avoid infinite loop
-  }, [session, user, loadingSession, isHost, isParticipant, id]);
 
   // redirect the "participant" when session ends
   useEffect(() => {
@@ -224,6 +214,32 @@ function SessionPage() {
     else if (size >= CAMERA_MAX - 5) setCameraMode("max");
     else setCameraMode("normal");
   };
+
+  // Gate on the data itself, so a failed background refetch never kicks out someone inside.
+  if (!session || (!isHost && !isParticipant)) {
+    let content = <Loader2Icon className="size-8 animate-spin text-primary" aria-label="Loading" />;
+    if (session?.status === "active") {
+      content = <JoinSessionForm session={session} onJoined={refetch} />;
+    } else if (!session && isError) {
+      content = (
+        <div className="text-center" role="alert">
+          <p className="font-semibold">Could not load this session</p>
+          <p className="text-sm text-base-content/60 mt-1 mb-4">
+            It may not exist, or the server can't be reached.
+          </p>
+          <Link to="/dashboard" className="btn btn-primary btn-sm">
+            Back to dashboard
+          </Link>
+        </div>
+      );
+    }
+    return (
+      <div className="h-screen bg-base-200 flex flex-col">
+        <Navbar />
+        <main className="flex-1 grid place-items-center p-4">{content}</main>
+      </div>
+    );
+  }
 
   const isFocus = isTestMode;
   // Size the camera panel mounts with (it remounts when the video is closed and reopened).

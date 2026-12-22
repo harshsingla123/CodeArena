@@ -29,6 +29,11 @@ const sessionSchema = new mongoose.Schema({
     type: String,
     default: "",
     required: true
+  },
+  // not required: sessions created before passwords existed have none, and can't be joined
+  passwordHash: {
+    type: String,
+    select: false
   }
 }, { timestamps: true });
 const Session = mongoose.model('Session', sessionSchema);

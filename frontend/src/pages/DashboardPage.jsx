@@ -16,7 +16,7 @@ function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useUser();
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [roomConfig, setRoomConfig] = useState({ problem: "", difficulty: "" });
+  const [roomConfig, setRoomConfig] = useState({ problem: "", difficulty: "", password: "" });
 
   const createSessionMutation = useCreateSession();
 
@@ -38,17 +38,23 @@ function DashboardPage() {
     else window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location.hash]);
 
+  const closeCreateModal = () => {
+    setShowCreateModal(false);
+    setRoomConfig((config) => ({ ...config, password: "" }));
+  };
+
   const handleCreateRoom = () => {
-    if (!roomConfig.problem || !roomConfig.difficulty) return;
+    if (!roomConfig.problem || !roomConfig.difficulty || roomConfig.password.length < 6) return;
 
     createSessionMutation.mutate(
       {
         problem: roomConfig.problem,
         difficulty: roomConfig.difficulty.toLowerCase(),
+        password: roomConfig.password,
       },
       {
         onSuccess: (data) => {
-          setShowCreateModal(false);
+          closeCreateModal();
           navigate(`/session/${data.session._id}`);
         },
       },
@@ -87,7 +93,7 @@ function DashboardPage() {
 
       <CreateSessionModal
         isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
+        onClose={closeCreateModal}
         roomConfig={roomConfig}
         setRoomConfig={setRoomConfig}
         onCreateRoom={handleCreateRoom}
