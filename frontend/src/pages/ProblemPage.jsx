@@ -7,7 +7,9 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import ProblemDescription from "../components/ProblemDescription";
 import OutputPanel from "../components/OutputPanel";
 import CodeEditorPanel from "../components/CodeEditorPanel";
+import useCodeDraft from "../hooks/useCodeDraft";
 import { executeCode } from "../lib/piston";
+import NotFoundPage from "./NotFoundPage";
 
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
@@ -16,29 +18,23 @@ function ProblemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [currentProblemId, setCurrentProblemId] = useState("two-sum");
+  const currentProblem = Object.hasOwn(PROBLEMS, id) ? PROBLEMS[id] : null;
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
-  const [code, setCode] = useState(PROBLEMS[currentProblemId].starterCode.javascript);
+  const [code, setCode] = useCodeDraft(
+    `problem:${id}:${selectedLanguage}`,
+    currentProblem?.starterCode[selectedLanguage],
+  );
   const [output, setOutput] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
 
-  const currentProblem = PROBLEMS[currentProblemId];
-
-  // update problem when URL param changes
+  // the old output belongs to the previous problem or language
   useEffect(() => {
-    if (id && PROBLEMS[id]) {
-      setCurrentProblemId(id);
-      setCode(PROBLEMS[id].starterCode[selectedLanguage]);
-      setOutput(null);
-    }
+    setOutput(null);
   }, [id, selectedLanguage]);
 
-  const handleLanguageChange = (e) => {
-    const newLang = e.target.value;
-    setSelectedLanguage(newLang);
-    setCode(currentProblem.starterCode[newLang]);
-    setOutput(null);
-  };
+  if (!currentProblem) return <NotFoundPage />;
+
+  const handleLanguageChange = (e) => setSelectedLanguage(e.target.value);
 
   const handleProblemChange = (newProblemId) => navigate(`/problem/${newProblemId}`);
 
@@ -69,6 +65,8 @@ function ProblemPage() {
           .replace(/\s+\]/g, "]")
           // normalize spaces around commas to single space after comma
           .replace(/\s*,\s*/g, ",")
+          // Node prints strings in arrays with single quotes
+          .replace(/'/g, '"')
       )
       .filter((line) => line.length > 0)
       .join("\n");
@@ -116,7 +114,7 @@ function ProblemPage() {
           <Panel defaultSize={40} minSize={30}>
             <ProblemDescription
               problem={currentProblem}
-              currentProblemId={currentProblemId}
+              currentProblemId={id}
               onProblemChange={handleProblemChange}
               allProblems={Object.values(PROBLEMS)}
             />

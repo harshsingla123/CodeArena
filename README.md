@@ -189,7 +189,7 @@ npm install --prefix frontend
 PORT=3000
 NODE_ENV=development
 DB_URL=your_mongodb_connection_string
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=http://localhost:15173
 CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
 STREAM_API_KEY=your_stream_api_key
@@ -228,10 +228,10 @@ Keep port 2000 private. Piston runs any code it receives, so only the backend sh
 
 ```bash
 npm run dev --prefix backend    # API on http://localhost:3000
-npm run dev --prefix frontend   # App on http://localhost:5173
+npm run dev --prefix frontend   # App on http://localhost:15173
 ```
 
-Open **http://localhost:5173**, sign in, and create a session. To try a full interview, open the session in a second browser (or a private window) and sign in as another user.
+Open **http://localhost:15173**, sign in, and create a session. To try a full interview, open the session in a second browser (or a private window) and sign in as another user.
 
 > **Tip:** You can skip Inngest for local development. Users are created automatically on their first API request.
 

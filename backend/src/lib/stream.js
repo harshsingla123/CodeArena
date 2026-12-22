@@ -18,7 +18,7 @@ export const upsertStreamUser = async ( userData ) => {
 export const deleteStreamUser = async ( userID ) => {
 
     try {
-        await chatClient.deleteUser({userID });
+        await chatClient.deleteUser(userID);
         console.log(`User with ID ${userID} deleted successfully.`);
     } catch (error) {
         console.error("Error deleting Stream user:", error);

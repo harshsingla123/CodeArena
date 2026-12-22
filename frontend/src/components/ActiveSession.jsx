@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { formatDifficulty, getDifficultyBadgeClass } from "../lib/utils";
+import LoadError from "./LoadError";
 import Reveal from "./Reveal";
 
 function SessionRowSkeleton() {
@@ -24,7 +25,14 @@ function SessionRowSkeleton() {
   );
 }
 
-function ActiveSessions({ sessions, isLoading, isUserInSession, onCreateSession }) {
+function ActiveSessions({
+  sessions,
+  isLoading,
+  isError,
+  onRetry,
+  isUserInSession,
+  onCreateSession,
+}) {
   return (
     <Reveal
       as="section"
@@ -43,10 +51,12 @@ function ActiveSessions({ sessions, isLoading, isUserInSession, onCreateSession 
           </div>
         </div>
 
-        <span className="badge badge-soft badge-success gap-1.5">
-          <span className="size-1.5 rounded-full bg-success animate-pulse" />
-          {sessions.length} active
-        </span>
+        {!isError && (
+          <span className="badge badge-soft badge-success gap-1.5">
+            <span className="size-1.5 rounded-full bg-success animate-pulse" />
+            {sessions.length} active
+          </span>
+        )}
       </div>
 
       {/* LIST */}
@@ -57,6 +67,8 @@ function ActiveSessions({ sessions, isLoading, isUserInSession, onCreateSession 
             <SessionRowSkeleton />
             <SessionRowSkeleton />
           </>
+        ) : isError ? (
+          <LoadError message="Couldn't load live sessions" onRetry={onRetry} />
         ) : sessions.length > 0 ? (
           sessions.map((session) => {
             const isMine = isUserInSession(session);

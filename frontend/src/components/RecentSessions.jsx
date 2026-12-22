@@ -1,6 +1,7 @@
 import { CalendarIcon, ClockIcon, Code2Icon, HistoryIcon, UsersIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { formatDifficulty, getDifficultyBadgeClass } from "../lib/utils";
+import LoadError from "./LoadError";
 import Reveal from "./Reveal";
 
 function SessionCardSkeleton() {
@@ -19,7 +20,7 @@ function SessionCardSkeleton() {
   );
 }
 
-function RecentSessions({ sessions, isLoading }) {
+function RecentSessions({ sessions, isLoading, isError, onRetry }) {
   return (
     <Reveal
       as="section"
@@ -43,6 +44,8 @@ function RecentSessions({ sessions, isLoading }) {
             <SessionCardSkeleton />
             <SessionCardSkeleton />
           </>
+        ) : isError ? (
+          <LoadError message="Couldn't load your past sessions" onRetry={onRetry} />
         ) : sessions.length > 0 ? (
           sessions.map((session) => (
             <div

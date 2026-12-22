@@ -28,6 +28,7 @@ import CodeEditorPanel from "../components/CodeEditorPanel";
 import OutputPanel from "../components/OutputPanel";
 import { ProblemContent } from "../components/ProblemDescription";
 
+import useCodeDraft from "../hooks/useCodeDraft";
 import useStreamClient from "../hooks/useStreamClient";
 import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
@@ -116,7 +117,10 @@ function SessionPage() {
     : null;
 
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
-  const [code, setCode] = useState(problemData?.starterCode?.[selectedLanguage] || "");
+  const [code, setCode] = useCodeDraft(
+    `session:${id}:${selectedLanguage}`,
+    problemData?.starterCode?.[selectedLanguage],
+  );
 
   // redirect the "participant" when session ends
   useEffect(() => {
@@ -124,13 +128,6 @@ function SessionPage() {
 
     if (session.status === "completed") navigate("/dashboard");
   }, [session, loadingSession, navigate]);
-
-  // update code when problem loads or changes
-  useEffect(() => {
-    if (problemData?.starterCode?.[selectedLanguage]) {
-      setCode(problemData.starterCode[selectedLanguage]);
-    }
-  }, [problemData, selectedLanguage]);
 
   // Leaving browser fullscreen (Esc, F11, or the browser's own UI) ends test mode.
   useEffect(() => {
@@ -158,11 +155,7 @@ function SessionPage() {
   }, [isConsoleOpen]);
 
   const handleLanguageChange = (e) => {
-    const newLang = e.target.value;
-    setSelectedLanguage(newLang);
-    // use problem-specific starter code
-    const starterCode = problemData?.starterCode?.[newLang] || "";
-    setCode(starterCode);
+    setSelectedLanguage(e.target.value);
     setOutput(null);
   };
 
@@ -368,7 +361,7 @@ function SessionPage() {
         code={code}
         isRunning={isRunning}
         onLanguageChange={handleLanguageChange}
-        onCodeChange={(value) => setCode(value)}
+        onCodeChange={setCode}
         onRunCode={handleRunCode}
         extraActions={editorActions}
       />

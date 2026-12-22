@@ -1,12 +1,12 @@
-import { requireAuth, clerkClient } from "@clerk/express";
+import { getAuth, clerkClient } from "@clerk/express";
 import User from "../models/user.js";    
 import { upsertStreamUser } from "../lib/stream.js";
 
 export const protectRoute = [
-    requireAuth(),          
     async (req, res, next) => {
         try {
-            const clerkId = req.auth?.userId;
+            // not requireAuth(): it redirects to a page, and API callers need a 401
+            const clerkId = getAuth(req).userId;
             if (!clerkId) {
                 return res.status(401).json({ message: "Unauthorized" });
             }

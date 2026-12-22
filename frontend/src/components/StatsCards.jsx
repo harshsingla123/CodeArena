@@ -62,7 +62,7 @@ function StatsCards({ activeSessionsCount, recentSessionsCount, isLoading }) {
               {isLoading ? (
                 <div className="skeleton h-9 w-14 mb-1" />
               ) : (
-                <div className="text-4xl font-bold font-mono tracking-tight">{value}</div>
+                <div className="text-4xl font-bold font-mono tracking-tight">{value ?? "–"}</div>
               )}
               <div className="mt-1 font-medium">{label}</div>
               <div className="text-sm text-base-content/50">{hint}</div>

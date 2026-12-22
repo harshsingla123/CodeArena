@@ -20,8 +20,19 @@ function DashboardPage() {
 
   const createSessionMutation = useCreateSession();
 
-  const { data: activeSessionsData, isLoading: loadingActiveSessions } = useActiveSessions();
-  const { data: recentSessionsData, isLoading: loadingRecentSessions } = useMyRecentSessions();
+  // isLoadingError: the first load failed, so there is nothing to show (unlike a failed refresh)
+  const {
+    data: activeSessionsData,
+    isLoading: loadingActiveSessions,
+    isLoadingError: activeSessionsFailed,
+    refetch: refetchActiveSessions,
+  } = useActiveSessions();
+  const {
+    data: recentSessionsData,
+    isLoading: loadingRecentSessions,
+    isLoadingError: recentSessionsFailed,
+    refetch: refetchRecentSessions,
+  } = useMyRecentSessions();
 
   // The sidebar's "New session" button links here with ?new=1.
   useEffect(() => {
@@ -76,19 +87,26 @@ function DashboardPage() {
         <WelcomeSection onCreateSession={() => setShowCreateModal(true)} />
 
         <StatsCards
-          activeSessionsCount={activeSessions.length}
-          recentSessionsCount={recentSessions.length}
+          activeSessionsCount={activeSessionsData?.sessions.length}
+          recentSessionsCount={recentSessionsData?.sessions.length}
           isLoading={loadingActiveSessions || loadingRecentSessions}
         />
 
         <ActiveSessions
           sessions={activeSessions}
           isLoading={loadingActiveSessions}
+          isError={activeSessionsFailed}
+          onRetry={refetchActiveSessions}
           isUserInSession={isUserInSession}
           onCreateSession={() => setShowCreateModal(true)}
         />
 
-        <RecentSessions sessions={recentSessions} isLoading={loadingRecentSessions} />
+        <RecentSessions
+          sessions={recentSessions}
+          isLoading={loadingRecentSessions}
+          isError={recentSessionsFailed}
+          onRetry={refetchRecentSessions}
+        />
       </div>
 
       <CreateSessionModal
